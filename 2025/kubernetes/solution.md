@@ -1,4 +1,4 @@
-# Task: Study Kubernetes Architecture and Deploy a Sample Pod
+# Task 1: Study Kubernetes Architecture and Deploy a Sample Pod
 
 ## 1. Objective
 
@@ -246,3 +246,152 @@ I created a Kubernetes Pod configuration using YAML and manually deployed an NGI
 I verified the deployment using `kubectl get pods`, inspected Pod details using `kubectl describe`, and tested the application using port forwarding.
 
 This exercise helped me understand how Kubernetes schedules Pods, manages containers, and maintains the desired state of a cluster.
+
+---
+
+# Kubernetes Interview Questions and Answers
+
+## 1. How do Kubernetes Control Plane Components Work Together? What Is the Role of etcd?
+
+### Answer
+
+The Kubernetes Control Plane manages the cluster through multiple components.
+
+- **API Server (kube-apiserver):** Acts as the entry point and handles all API requests.
+- **etcd:** Stores the cluster's configuration and state information.
+- **Scheduler (kube-scheduler):** Assigns newly created Pods to suitable Worker Nodes based on available resources.
+- **Controller Manager (kube-controller-manager):** Continuously monitors the cluster and ensures that the actual state matches the desired state.
+- **Cloud Controller Manager:** Integrates Kubernetes with cloud providers such as AWS, Azure, and GCP.
+
+All these components work together to maintain the desired state of the Kubernetes cluster.
+
+### Role of etcd
+
+etcd is particularly important because it acts as the source of truth for Kubernetes.
+
+- It is a distributed key-value database.
+- It stores Kubernetes cluster information.
+- It maintains configuration and state information.
+- It stores details about Pods, Nodes, Deployments, Services, ConfigMaps, and Secrets.
+
+**In simple terms:** etcd works like the database of Kubernetes. It stores important cluster information that the Control Plane uses to manage the cluster.
+
+---
+
+## 2. If a Pod Fails to Start, What Steps Would You Take to Diagnose the Issue?
+
+### Answer
+
+If a Pod fails to start, I follow a systematic troubleshooting approach.
+
+**Step 1: Check Pod Status**
+
+First, I execute:
+
+```bash
+kubectl get pods
+```
+
+This command helps identify the current status of Pods.
+
+**Step 2: Describe the Pod**
+
+Next, I execute:
+
+```bash
+kubectl describe pod <pod-name>
+```
+
+This helps inspect Pod events and identify scheduling, image-pulling, or configuration issues.
+
+**Step 3: Check Container Logs**
+
+If the container has started and then crashed, I check its logs:
+
+```bash
+kubectl logs <pod-name>
+```
+
+If it has restarted, I also check the previous container logs:
+
+```bash
+kubectl logs <pod-name> --previous
+```
+
+**Step 4: Verify Configuration**
+
+I verify the following:
+
+- Container image and image tag.
+- Environment variables.
+- ConfigMaps and Secrets.
+- Volume mounts.
+- PersistentVolumeClaims.
+
+**Step 5: Check Worker Node Resources**
+
+If the Pod is stuck in Pending status, I check:
+
+```bash
+kubectl get nodes
+kubectl describe node <node-name>
+```
+
+I investigate available CPU, memory, scheduling constraints, and PersistentVolumeClaims.
+
+**Step 6: Fix and Redeploy**
+
+After identifying the root cause, I fix the configuration and redeploy the Pod.
+
+```bash
+kubectl apply -f pod.yaml
+```
+
+Finally, I verify the Pod status:
+
+```bash
+kubectl get pods
+```
+
+---
+
+## 3. Common Kubernetes Pod Statuses
+
+| Status | Meaning |
+|---|---|
+| Pending | Pod has not been scheduled or is waiting for required resources. |
+| ContainerCreating | Container is being prepared. |
+| ImagePullBackOff | Kubernetes cannot pull the container image. |
+| CrashLoopBackOff | Container repeatedly crashes and restarts. |
+| ErrImagePull | Image download failed. |
+| Running | Pod is running. |
+| CreateContainerConfigError | Container configuration problem. |
+
+---
+
+## 4. Important Pod Troubleshooting Scenarios
+
+| Scenario | First Thing to Investigate |
+|---|---|
+| Pod stuck in Pending | Node resources, scheduler events, PVCs. |
+| ImagePullBackOff | Image name, tag, registry credentials. |
+| CrashLoopBackOff | Application logs and container exit reason. |
+
+---
+
+## 5. Important Troubleshooting Commands
+
+| Command | Purpose |
+|---|---|
+| `kubectl get pods` | Check Pod status. |
+| `kubectl describe pod <pod-name>` | Inspect Pod details and events. |
+| `kubectl logs <pod-name>` | Check container logs. |
+| `kubectl logs <pod-name> --previous` | Check logs from the previous container instance. |
+| `kubectl get nodes` | Check Worker Node status. |
+| `kubectl describe node <node-name>` | Inspect Node resources and conditions. |
+| `kubectl get events` | Check Kubernetes cluster events. |
+| `kubectl apply -f pod.yaml` | Apply updated configuration. |
+
+---
+
+
